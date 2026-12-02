@@ -159,3 +159,57 @@ The five tables match the Week 9 design. For this check-in, we added a sample ca
 - **Still in progress:** The catalog is read-only. User accounts, workout logging, and workout history are still pending.
 - **Blockers or help needed:** The database login issue was resolved. Feedback on the planned workout logging workflow would help guide the next phase.
 - **Next steps:** Build the workout entry form, save workout records through PDO, and test that saved workouts appear in the history view.
+
+## Project Check-In 2
+
+**December 1, 2026**
+
+### Screenshots of the application
+
+* [Exercise page](screenshots/projectCheckIn2/Exercise-Page.png)
+* [Workout page](screenshots/projectCheckIn2/Workout-Page.png)
+* [Login and create account page](screenshots/projectCheckIn2/loginCreateAccount-Page.png)
+
+### Records in the database
+
+* [Records in the database (phpMyAdmin)](screenshots/projectCheckIn2/Database-Records-Project2.png)
+
+### Working CRUD workflow: workouts
+
+A signed-in user can create, read, update, and delete a workout on the My workouts page.
+
+1. **Create:** The user enters a title, date, and notes and selects **Save workout**. [Screenshot](screenshots/projectCheckIn2/CRUD-1-Create.png)
+2. **Read:** The new workout shows up in the workout history. [Screenshot](screenshots/projectCheckIn2/CRUD-2-Read.png)
+3. **Update:** The user selects **Edit workout**, changes the details, and saves. [Edit form](screenshots/projectCheckIn2/CRUD-3-Update.png) and [updated workout](screenshots/projectCheckIn2/CRUD-3-Updated.png)
+4. **Delete:** The user selects **Delete workout** and confirms. [Before deleting](screenshots/projectCheckIn2/CRUD-4-Delete.png) and [after deleting](screenshots/projectCheckIn2/CRUD-4-Deleted.png)
+
+### Validation and security
+
+* **Required fields and limits:** Forms mark required fields, and the server checks the same rules. A workout title cannot be empty or longer than 100 bytes. Notes and descriptions have a maximum length.
+* **Type checks:** IDs must be positive whole numbers. Workout dates must be real dates. An exercise must use a category that exists in the database.
+* **Account rules:** Usernames use 3 to 50 letters, numbers, or underscores. Emails must be valid. Passwords must be at least 12 characters.
+* **Password storage:** Passwords are hashed with `password_hash()` and checked with `password_verify()`. Plain text passwords are never saved.
+* **SQL injection:** Every query that uses user input is a PDO prepared statement.
+* **Output escaping:** User-entered text is escaped with `htmlspecialchars()` before it is shown on a page.
+* **CSRF protection:** Every form that changes data includes a session token, and the server checks it.
+* **Access control:** Users must be logged in to manage workouts and exercises. Workout queries include the user's ID, so users can only see, edit, or delete their own workouts.
+* **Sessions:** The session ID is regenerated at login, and cookies are set to `HttpOnly` and `SameSite=Lax`.
+
+### Remaining tasks
+
+* Add a dark mode option with a toggle button.
+* Fill the database with more sample data (workouts, exercises, and categories) so the app looks complete for the demo.
+* Add a way to create new exercise categories in the app, instead of adding them in phpMyAdmin.
+* Add a dashboard that shows recent workouts and progress over time.
+* Fix the known issues below.
+* Do final testing and prepare the final presentation and demo.
+
+### Known issues
+
+* **Duplicate catalog on the homepage:** `index.php` still has old Check-In 1 code after the closing `</html>` tag, so the exercise catalog appears twice.
+* **Navigation:** The "Manage exercises" link is missing from the navigation on the workouts page. After logging in, the user lands on the account page instead of the workouts page.
+* **Shared catalog:** Any logged-in user can edit or delete any exercise.
+* **Workout logs:** Exercises cannot be added to a workout yet, so the `workout_logs` table stays empty.
+* **Categories:** New categories can only be added in phpMyAdmin right now.
+* **Accounts:** There is no password reset, no account settings page, and no limit on login attempts.
+* **Dates:** The default workout date comes from the server's time zone, which may not match the user's.
