@@ -134,48 +134,8 @@ try {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>My workouts | Fitness Tracker</title>
-    <style>
-        body {
-            font-family: system-ui, sans-serif;
-            max-width: 850px;
-            margin: 40px auto;
-            padding: 0 20px;
-            background: #f5f8fa;
-            color: #172b35;
-        }
-        nav { display: flex; gap: 20px; flex-wrap: wrap; }
-        a { color: #12634d; }
-        label { display: block; margin-top: 16px; }
-        input, textarea {
-            box-sizing: border-box;
-            width: 100%;
-            margin-top: 6px;
-            padding: 12px;
-            font: inherit;
-            border: 1px solid #7d8c95;
-            border-radius: 6px;
-        }
-        button {
-            padding: 10px 18px;
-            margin: 14px 0;
-            background: #12634d;
-            color: white;
-            border: 0;
-            border-radius: 6px;
-            font: inherit;
-            cursor: pointer;
-        }
-        article {
-            padding: 20px;
-            margin: 18px 0;
-            border: 1px solid #ccd6dc;
-            border-radius: 8px;
-            background: white;
-        }
-        .error { color: #a51818; }
-        .delete { background: #a51818; }
-        .notes { white-space: pre-wrap; overflow-wrap: anywhere; }
-    </style>
+    <link rel="stylesheet" href="style.css">
+    <script src="theme.js"></script>
 </head>
 <body>
     <nav aria-label="Main navigation">

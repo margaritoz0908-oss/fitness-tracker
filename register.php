@@ -56,40 +56,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Create account | Fitness Tracker</title>
-    <style>
-        body {
-            font-family: system-ui, sans-serif;
-            max-width: 480px;
-            margin: 48px auto;
-            padding: 0 20px;
-            color: #172b35;
-            background: #f5f8fa;
-        }
-        label { display: block; margin-top: 18px; }
-        input {
-            box-sizing: border-box;
-            width: 100%;
-            padding: 12px;
-            margin-top: 6px;
-            border: 1px solid #7d8c95;
-            border-radius: 6px;
-            font: inherit;
-        }
-        button {
-            margin-top: 24px;
-            padding: 12px 20px;
-            background: #12634d;
-            color: white;
-            border: 0;
-            border-radius: 6px;
-            font: inherit;
-            cursor: pointer;
-        }
-        a { color: #12634d; }
-        .error { color: #a51818; }
-    </style>
+    <link rel="stylesheet" href="style.css">
+    <script src="theme.js"></script>
 </head>
-<body>
+<body class="narrow">
     <a href="index.php">Fitness Tracker</a>
     <h1>Create your account</h1>
 

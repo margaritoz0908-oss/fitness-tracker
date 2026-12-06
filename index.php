@@ -21,29 +21,8 @@ try {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Fitness Tracker</title>
-    <style>
-        body {
-            font-family: system-ui, sans-serif;
-            max-width: 850px;
-            margin: 40px auto;
-            padding: 0 20px;
-            background: #f5f8fa;
-            color: #172b35;
-        }
-        nav { display: flex; gap: 20px; flex-wrap: wrap; }
-        a { color: #12634d; }
-        li { padding: 12px 0; }
-        button {
-            padding: 10px 18px;
-            margin-top: 20px;
-            background: #12634d;
-            color: white;
-            border: 0;
-            border-radius: 6px;
-            font: inherit;
-            cursor: pointer;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
+    <script src="theme.js"></script>
 </head>
 <body>
     <h1>Fitness Tracker</h1>

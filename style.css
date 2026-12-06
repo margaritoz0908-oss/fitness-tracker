@@ -1,0 +1,105 @@
+/* Shared styles for every page. Colors are CSS variables so the
+   light and dark themes only differ in the values below. */
+
+:root {
+    color-scheme: light;
+    --bg: #f5f8fa;
+    --text: #172b35;
+    --link: #12634d;
+    --card-bg: #ffffff;
+    --card-border: #ccd6dc;
+    --input-bg: #ffffff;
+    --input-border: #7d8c95;
+    --button-bg: #12634d;
+    --button-text: #ffffff;
+    --danger-bg: #a51818;
+    --error-text: #a51818;
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0f1b21;
+    --text: #e6eef2;
+    --link: #5ccfa6;
+    --card-bg: #17262e;
+    --card-border: #2d424d;
+    --input-bg: #10202a;
+    --input-border: #5d7381;
+    --button-bg: #1a7a5c;
+    --button-text: #ffffff;
+    --danger-bg: #c43a3a;
+    --error-text: #ff9a9a;
+}
+
+body {
+    font-family: system-ui, sans-serif;
+    max-width: 850px;
+    margin: 40px auto;
+    padding: 0 20px;
+    background: var(--bg);
+    color: var(--text);
+}
+
+body.narrow {
+    max-width: 480px;
+    margin: 48px auto;
+}
+
+nav { display: flex; gap: 20px; flex-wrap: wrap; }
+a { color: var(--link); }
+li { padding: 12px 0; }
+label { display: block; margin-top: 16px; }
+.narrow label { margin-top: 18px; }
+
+input, select, textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    border: 1px solid var(--input-border);
+    border-radius: 6px;
+    background: var(--input-bg);
+    color: var(--text);
+    font: inherit;
+}
+
+button {
+    padding: 10px 18px;
+    margin: 14px 0;
+    background: var(--button-bg);
+    color: var(--button-text);
+    border: 0;
+    border-radius: 6px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.narrow button { margin-top: 24px; padding: 12px 20px; }
+
+article {
+    padding: 20px;
+    margin: 18px 0;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    background: var(--card-bg);
+}
+
+.error { color: var(--error-text); }
+button.delete { background: var(--danger-bg); }
+.description, .notes {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Theme toggle button, fixed in the top-right corner */
+button.theme-toggle {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    margin: 0;
+    padding: 8px 14px;
+    z-index: 10;
+    border: 1px solid var(--input-border);
+    background: var(--card-bg);
+    color: var(--text);
+}
