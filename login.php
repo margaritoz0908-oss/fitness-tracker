@@ -57,6 +57,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php else: ?>
         <h1>Log in</h1>
 
+        <?php if (($_GET['reset'] ?? '') === '1'): ?>
+            <p class="success" role="status">Your account was updated.
+                Log in with your new details.</p>
+        <?php endif; ?>
+
         <?php if ($error !== ''): ?>
             <p class="error" role="alert"><?= escape($error) ?></p>
         <?php endif; ?>
@@ -78,6 +83,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </form>
 
         <p><a href="register.php">Create an account</a></p>
+        <p><a href="forgot.php">Forgot your username or password?</a>
+            (demo feature)</p>
     <?php endif; ?>
 </body>
 </html>

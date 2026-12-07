@@ -14,6 +14,9 @@
     --button-text: #ffffff;
     --danger-bg: #a51818;
     --error-text: #a51818;
+    --demo-bg: #fff4cc;
+    --demo-border: #b58900;
+    --demo-text: #4d3b00;
 }
 
 [data-theme="dark"] {
@@ -29,6 +32,9 @@
     --button-text: #ffffff;
     --danger-bg: #c43a3a;
     --error-text: #ff9a9a;
+    --demo-bg: #3a2f08;
+    --demo-border: #d4a72c;
+    --demo-text: #ffe9a6;
 }
 
 body {
@@ -85,6 +91,30 @@ article {
 }
 
 .error { color: var(--error-text); }
+.success { color: var(--link); font-weight: 600; }
+small.hint { display: block; margin-top: 4px; opacity: 0.8; }
+
+/* Clearly marks features that only exist for the class demo */
+.demo-banner {
+    margin: 18px 0;
+    padding: 12px 16px;
+    border: 2px dashed var(--demo-border);
+    border-radius: 8px;
+    background: var(--demo-bg);
+    color: var(--demo-text);
+}
+.demo-banner strong { text-transform: uppercase; letter-spacing: 0.04em; }
+.demo-link {
+    display: block;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: var(--card-bg);
+    color: var(--text);
+    font-family: ui-monospace, monospace;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
 button.delete { background: var(--danger-bg); }
 .description, .notes {
     white-space: pre-wrap;
