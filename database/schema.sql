@@ -62,3 +62,16 @@ CREATE TABLE workout_logs (
     CONSTRAINT fk_log_exercise FOREIGN KEY (exercise_id)
         REFERENCES exercises(exercise_id) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
+
+-- Demo "forgot username or password" feature (see password_resets.sql).
+CREATE TABLE password_resets (
+    reset_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    token_hash CHAR(64) NOT NULL UNIQUE,
+    expires_at DATETIME NOT NULL,
+    used_at DATETIME NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_reset_user (user_id),
+    CONSTRAINT fk_reset_user FOREIGN KEY (user_id)
+        REFERENCES users(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
