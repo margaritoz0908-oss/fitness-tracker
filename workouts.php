@@ -1,3 +1,4 @@
+
 <?php
 declare(strict_types=1);
 require __DIR__ . '/db.php';
@@ -125,6 +126,12 @@ try {
     );
     $statement->execute([$userId]);
     $workouts = $statement->fetchAll();
+
+    // Calculate workout statistics for the signed-in user.
+    $totalWorkouts = count($workouts);
+    $totalSets = array_sum(array_column($workouts, 'set_count'));
+    $latestWorkout = $workouts[0]['workout_date'] ?? 'None yet';
+
 } catch (PDOException $exception) {
     error_log($exception->getMessage());
     http_response_code(500);
@@ -151,6 +158,24 @@ try {
 
     <h1>My workouts</h1>
     <p>Signed in as <?= escape($_SESSION['username']) ?>.</p>
+
+    <h2>Workout statistics</h2>
+
+    <section class="workout-stats">
+        <p>
+            <strong>Total workouts:</strong>
+            <?= $totalWorkouts ?>
+        </p>
+        <p>
+            <strong>Total sets:</strong>
+            <?= $totalSets ?>
+        </p>
+        <p>
+            <strong>Latest workout:</strong>
+            <?= escape($latestWorkout) ?>
+        </p>
+    </section>
+
     <h2><?= $workout['workout_id'] ? 'Edit workout' : 'Add workout' ?></h2>
 
     <?php if ($error !== ''): ?>
@@ -216,4 +241,3 @@ try {
     <?php endforeach; ?>
 </body>
 </html>
-
