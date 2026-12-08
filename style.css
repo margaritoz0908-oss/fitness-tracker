@@ -1,5 +1,4 @@
-/* Shared styles for every page. Colors are CSS variables so the
-   light and dark themes only differ in the values below. */
+
 
 :root {
     color-scheme: light;
@@ -103,7 +102,12 @@ small.hint { display: block; margin-top: 4px; opacity: 0.8; }
     background: var(--demo-bg);
     color: var(--demo-text);
 }
-.demo-banner strong { text-transform: uppercase; letter-spacing: 0.04em; }
+
+.demo-banner strong {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
 .demo-link {
     display: block;
     margin-top: 10px;
@@ -115,7 +119,9 @@ small.hint { display: block; margin-top: 4px; opacity: 0.8; }
     font-size: 0.85rem;
     overflow-wrap: anywhere;
 }
+
 button.delete { background: var(--danger-bg); }
+
 .description, .notes {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -142,3 +148,44 @@ td form { display: inline-block; margin: 0 0 0 8px; }
 @media (max-width: 640px) { table { display: block; overflow-x: auto; } }
 td:last-child { white-space: nowrap; }
 td form, td a { vertical-align: middle; }
+
+/* Workout statistics dashboard */
+.workout-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 20px 0 30px;
+}
+
+.workout-stats p {
+    margin: 0;
+    padding: 24px 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-top: 4px solid var(--link);
+    border-radius: 10px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.workout-stats strong {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--link);
+}
+
+/* Adjust the dashboard for smaller screens */
+@media (max-width: 600px) {
+    .workout-stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .workout-stats p {
+        padding: 18px 12px;
+    }
+}
