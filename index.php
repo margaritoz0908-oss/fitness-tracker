@@ -64,6 +64,7 @@ try {
     <nav aria-label="Main navigation">
         <?php if (isset($_SESSION['user_id'])): ?>
             <a href="workouts.php">My workouts</a>
+            <a href="records.php">Personal records</a>
             <a href="exercises.php">Manage exercises</a>
             <a href="categories.php">Categories</a>
         <?php else: ?>
