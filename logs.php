@@ -260,6 +260,7 @@ $selfUrl = 'logs.php?workout_id=' . $workoutId;
         <a href="exercises.php">Manage exercises</a>
         <a href="categories.php">Categories</a>
         <a href="workouts.php">My workouts</a>
+        <a href="records.php">Personal records</a>
         <a href="login.php">My account</a>
     </nav>
 
