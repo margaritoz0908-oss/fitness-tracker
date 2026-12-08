@@ -1,9 +1,30 @@
+
 <?php
 declare(strict_types=1);
 require __DIR__ . '/db.php';
 
 $error = '';
 $username = '';
+
+// Set the login attempt limit.
+$maxAttempts = 5;
+$lockoutTime = 300;
+
+// Initialize failed login attempts.
+if (!isset($_SESSION['login_attempts'])) {
+    $_SESSION['login_attempts'] = 0;
+}
+
+if (!isset($_SESSION['lockout_until'])) {
+    $_SESSION['lockout_until'] = 0;
+}
+
+// Reset attempts when the waiting period ends.
+if ($_SESSION['lockout_until'] > 0
+    && time() >= $_SESSION['lockout_until']) {
+    $_SESSION['login_attempts'] = 0;
+    $_SESSION['lockout_until'] = 0;
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifyCsrf();
@@ -13,28 +34,49 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = is_string($_POST['password'] ?? null)
         ? $_POST['password'] : '';
 
-    try {
-        $statement = $pdo->prepare(
-            'SELECT user_id, username, password_hash
-             FROM users WHERE username = ?'
-        );
-        $statement->execute([$username]);
-        $user = $statement->fetch();
+    // Check if login attempts are temporarily blocked.
+    if (time() < $_SESSION['lockout_until']) {
+        $error = 'Too many failed login attempts. Please try again in 5 minutes.';
+    } else {
+        try {
+            $statement = $pdo->prepare(
+                'SELECT user_id, username, password_hash
+                 FROM users WHERE username = ?'
+            );
+            $statement->execute([$username]);
+            $user = $statement->fetch();
 
-        if ($user && password_verify($password, $user['password_hash'])) {
-            session_regenerate_id(true);
-            $_SESSION['user_id'] = (int) $user['user_id'];
-            $_SESSION['username'] = $user['username'];
-            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+            if ($user && password_verify($password, $user['password_hash'])) {
+                session_regenerate_id(true);
+                $_SESSION['user_id'] = (int) $user['user_id'];
+                $_SESSION['username'] = $user['username'];
+                $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
-            header('Location: login.php', true, 303);
-            exit;
+                // Reset failed attempts after a successful login.
+                $_SESSION['login_attempts'] = 0;
+                $_SESSION['lockout_until'] = 0;
+
+                // Send the user directly to their workouts.
+                header('Location: workouts.php', true, 303);
+                exit;
+            }
+
+            // Record a failed login attempt.
+            $_SESSION['login_attempts']++;
+
+            if ($_SESSION['login_attempts'] >= $maxAttempts) {
+                $_SESSION['lockout_until'] = time() + $lockoutTime;
+                $error = 'Too many failed login attempts. Please try again in 5 minutes.';
+            } else {
+                $remaining = $maxAttempts - $_SESSION['login_attempts'];
+                $error = 'Incorrect username or password. Attempts remaining: '
+                    . $remaining;
+            }
+
+        } catch (PDOException $exception) {
+            error_log($exception->getMessage());
+            $error = 'Login is temporarily unavailable. Try again.';
         }
-
-        $error = 'Incorrect username or password.';
-    } catch (PDOException $exception) {
-        error_log($exception->getMessage());
-        $error = 'Login is temporarily unavailable. Try again.';
     }
 }
 ?>
@@ -53,7 +95,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php if (isset($_SESSION['user_id'])): ?>
         <h1>You’re logged in</h1>
         <p>Welcome, <?= escape($_SESSION['username']) ?>.</p>
-        <a href="index.php">View exercise catalog</a>
+        <p><a href="workouts.php">View my workouts</a></p>
+        <p><a href="index.php">View exercise catalog</a></p>
     <?php else: ?>
         <h1>Log in</h1>
 
@@ -88,4 +131,3 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 </body>
 </html>
-
