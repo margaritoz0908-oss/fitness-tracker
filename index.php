@@ -1,4 +1,3 @@
-
 <?php
 declare(strict_types=1);
 require __DIR__ . '/db.php';
@@ -33,6 +32,7 @@ try {
         <?php if (isset($_SESSION['user_id'])): ?>
             <a href="workouts.php">My workouts</a>
             <a href="exercises.php">Manage exercises</a>
+            <a href="categories.php">Categories</a>
         <?php else: ?>
             <a href="login.php">Log in</a>
             <a href="register.php">Create account</a>
@@ -58,6 +58,52 @@ try {
                     <?= escape($exercise['name']) ?>
                     (<?= escape($exercise['category']) ?>)
                 </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+</body>
+</html><?php
+try {
+    $password = file_get_contents('/etc/fitness-tracker-db-password');
+    if ($password === false) {
+        throw new RuntimeException('Database password file is unreadable.');
+    }
+
+    $pdo = new PDO(
+        'mysql:host=localhost;dbname=fitness_tracker;charset=utf8mb4',
+        'fitness_app',
+        rtrim($password, "\r\n"),
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+    );
+
+    $exercises = $pdo->query(
+        'SELECT e.name AS exercise, c.name AS category
+         FROM exercises AS e
+         JOIN exercise_categories AS c ON c.category_id = e.category_id
+         ORDER BY e.name'
+    )->fetchAll(PDO::FETCH_ASSOC);
+} catch (RuntimeException $error) {
+    error_log($error->getMessage());
+    http_response_code(500);
+    exit('Could not load the exercise catalog.');
+}
+?>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Fitness Tracker</title>
+</head>
+<body>
+    <h1>Fitness Tracker</h1>
+    <h2>Exercise Catalog</h2>
+    <?php if (!$exercises): ?>
+        <p>No exercises have been added yet.</p>
+    <?php else: ?>
+        <ul>
+            <?php foreach ($exercises as $row): ?>
+                <li><?= htmlspecialchars($row['exercise']) ?>
+                    (<?= htmlspecialchars($row['category']) ?>)</li>
             <?php endforeach; ?>
         </ul>
     <?php endif; ?>

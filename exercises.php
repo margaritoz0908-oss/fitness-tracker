@@ -7,7 +7,17 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
+function ownsExercise(PDO $pdo, int $id, int $userId): bool
+{
+    $statement = $pdo->prepare(
+        'SELECT 1 FROM exercises WHERE exercise_id = ? AND created_by = ?'
+    );
+    $statement->execute([$id, $userId]);
+    return (bool) $statement->fetchColumn();
+}
+
 $error = '';
+$userId = (int) $_SESSION['user_id'];
 $exercise = [
     'exercise_id' => '',
     'category_id' => '',
@@ -37,11 +47,17 @@ try {
         if ($action === 'delete' && $id) {
             try {
                 $statement = $pdo->prepare(
-                    'DELETE FROM exercises WHERE exercise_id = ?'
+                    'DELETE FROM exercises
+                     WHERE exercise_id = ? AND created_by = ?'
                 );
-                $statement->execute([$id]);
-                header('Location: exercises.php', true, 303);
-                exit;
+                $statement->execute([$id, $userId]);
+                if ($statement->rowCount() === 0) {
+                    http_response_code(403);
+                    $error = 'You can only delete exercises you created.';
+                } else {
+                    header('Location: exercises.php', true, 303);
+                    exit;
+                }
             } catch (PDOException $exception) {
                 if (($exception->errorInfo[1] ?? null) === 1451) {
                     $error = 'This exercise is used in workout history and cannot be deleted.';
@@ -81,25 +97,28 @@ try {
                 $error = 'Keep the description under 10,000 bytes.';
             } elseif (($_POST['exercise_id'] ?? '') !== '' && !$id) {
                 $error = 'Invalid exercise ID.';
+            } elseif ($id && !ownsExercise($pdo, $id, $userId)) {
+                http_response_code(403);
+                $error = 'You can only edit exercises you created.';
             } else {
                 try {
                     if ($id) {
                         $statement = $pdo->prepare(
                             'UPDATE exercises
                              SET category_id = ?, name = ?, description = ?
-                             WHERE exercise_id = ?'
+                             WHERE exercise_id = ? AND created_by = ?'
                         );
                         $statement->execute([
-                            $categoryId, $name, $description, $id,
+                            $categoryId, $name, $description, $id, $userId,
                         ]);
                     } else {
                         $statement = $pdo->prepare(
                             'INSERT INTO exercises
-                             (category_id, name, description)
-                             VALUES (?, ?, ?)'
+                             (category_id, name, description, created_by)
+                             VALUES (?, ?, ?, ?)'
                         );
                         $statement->execute([
-                            $categoryId, $name, $description,
+                            $categoryId, $name, $description, $userId,
                         ]);
                     }
 
@@ -140,13 +159,19 @@ try {
             exit('Exercise not found.');
         }
 
+        if ((int) $found['created_by'] !== $userId) {
+            http_response_code(403);
+            exit('You can only edit exercises you created.');
+        }
+
         $exercise = $found;
     }
 
     $statement = $pdo->prepare(
-        'SELECT e.*, c.name AS category
+        'SELECT e.*, c.name AS category, u.username AS owner
          FROM exercises AS e
          JOIN exercise_categories AS c ON c.category_id = e.category_id
+         LEFT JOIN users AS u ON u.user_id = e.created_by
          WHERE e.name LIKE ? OR c.name LIKE ?
          ORDER BY e.name'
     );
@@ -171,12 +196,14 @@ try {
     <nav aria-label="Main navigation">
         <a href="index.php">Exercise catalog</a>
         <a href="exercises.php">Manage exercises</a>
+        <a href="categories.php">Categories</a>
         <a href="workouts.php">My workouts</a>
         <a href="login.php">My account</a>
     </nav>
 
     <h1>Manage exercises</h1>
-    <p>The exercise catalog is shared. Signed-in users can manage it.</p>
+    <p>Everyone can see the whole catalog. You can edit or delete only
+       the exercises you added.</p>
 
     <h2><?= $exercise['exercise_id'] ? 'Edit exercise' : 'Add exercise' ?></h2>
 
@@ -238,19 +265,27 @@ try {
             <p><?= escape($row['category']) ?></p>
             <p class="description"><?= escape($row['description'] ?? '') ?></p>
 
-            <a href="exercises.php?edit=<?= (int) $row['exercise_id'] ?>">
-                Edit exercise
-            </a>
+            <p><small class="hint">
+                <?= $row['created_by'] === null
+                    ? 'Built-in'
+                    : 'Added by ' . escape($row['owner']) ?>
+            </small></p>
 
-            <form method="post" action="exercises.php"
-                  onsubmit="return confirm('Delete this exercise?')">
-                <input type="hidden" name="csrf_token"
-                       value="<?= escape($_SESSION['csrf_token']) ?>">
-                <input type="hidden" name="action" value="delete">
-                <input type="hidden" name="exercise_id"
-                       value="<?= (int) $row['exercise_id'] ?>">
-                <button class="delete" type="submit">Delete exercise</button>
-            </form>
+            <?php if ((int) $row['created_by'] === $userId): ?>
+                <a href="exercises.php?edit=<?= (int) $row['exercise_id'] ?>">
+                    Edit exercise
+                </a>
+
+                <form method="post" action="exercises.php"
+                      onsubmit="return confirm('Delete this exercise?')">
+                    <input type="hidden" name="csrf_token"
+                           value="<?= escape($_SESSION['csrf_token']) ?>">
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="exercise_id"
+                           value="<?= (int) $row['exercise_id'] ?>">
+                    <button class="delete" type="submit">Delete exercise</button>
+                </form>
+            <?php endif; ?>
         </article>
     <?php endforeach; ?>
 </body>

@@ -133,3 +133,12 @@ button.theme-toggle {
     background: var(--card-bg);
     color: var(--text);
 }
+
+/* Workout log tables */
+table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--card-border); vertical-align: top; }
+th { font-weight: 600; }
+td form { display: inline-block; margin: 0 0 0 8px; }
+@media (max-width: 640px) { table { display: block; overflow-x: auto; } }
+td:last-child { white-space: nowrap; }
+td form, td a { vertical-align: middle; }

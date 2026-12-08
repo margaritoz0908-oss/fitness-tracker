@@ -116,9 +116,12 @@ try {
     }
 
     $statement = $pdo->prepare(
-        'SELECT * FROM workouts
-         WHERE user_id = ?
-         ORDER BY workout_date DESC, workout_id DESC'
+        'SELECT w.*,
+                (SELECT COUNT(*) FROM workout_logs AS l
+                 WHERE l.workout_id = w.workout_id) AS set_count
+         FROM workouts AS w
+         WHERE w.user_id = ?
+         ORDER BY w.workout_date DESC, w.workout_id DESC'
     );
     $statement->execute([$userId]);
     $workouts = $statement->fetchAll();
@@ -140,6 +143,8 @@ try {
 <body>
     <nav aria-label="Main navigation">
         <a href="index.php">Exercise catalog</a>
+        <a href="exercises.php">Manage exercises</a>
+        <a href="categories.php">Categories</a>
         <a href="workouts.php">My workouts</a>
         <a href="login.php">My account</a>
     </nav>
@@ -189,6 +194,11 @@ try {
             <h3><?= escape($row['title']) ?></h3>
             <p><?= escape($row['workout_date']) ?></p>
             <p class="notes"><?= escape($row['notes'] ?? '') ?></p>
+            <p><?= (int) $row['set_count'] ?>
+               set<?= (int) $row['set_count'] === 1 ? '' : 's' ?> logged</p>
+            <a href="logs.php?workout_id=<?= (int) $row['workout_id'] ?>">
+                View and log sets
+            </a>
             <a href="workouts.php?edit=<?= (int) $row['workout_id'] ?>">
                 Edit workout
             </a>
