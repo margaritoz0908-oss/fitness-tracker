@@ -1,14 +1,47 @@
+
 <?php
 declare(strict_types=1);
 require __DIR__ . '/db.php';
 
+$search = is_string($_GET['search'] ?? null)
+    ? trim($_GET['search']) : '';
+
+$category = is_string($_GET['category'] ?? null)
+    ? $_GET['category'] : '';
+
 try {
-    $exercises = $pdo->query(
-        'SELECT e.name, c.name AS category
-         FROM exercises AS e
-         JOIN exercise_categories AS c ON c.category_id = e.category_id
-         ORDER BY e.name'
+    // Load all exercise categories for the dropdown.
+    $categories = $pdo->query(
+        'SELECT category_id, name
+         FROM exercise_categories
+         ORDER BY name'
     )->fetchAll();
+
+    // Search and filter the exercise catalog.
+    $sql = 'SELECT e.name, c.name AS category
+            FROM exercises AS e
+            JOIN exercise_categories AS c
+            ON c.category_id = e.category_id
+            WHERE 1 = 1';
+
+    $params = [];
+
+    if ($search !== '') {
+        $sql .= ' AND e.name LIKE ?';
+        $params[] = '%' . $search . '%';
+    }
+
+    if ($category !== '') {
+        $sql .= ' AND c.category_id = ?';
+        $params[] = $category;
+    }
+
+    $sql .= ' ORDER BY e.name';
+
+    $statement = $pdo->prepare($sql);
+    $statement->execute($params);
+    $exercises = $statement->fetchAll();
+
 } catch (PDOException $exception) {
     error_log($exception->getMessage());
     http_response_code(500);
@@ -41,6 +74,7 @@ try {
 
     <?php if (isset($_SESSION['user_id'])): ?>
         <p>Welcome, <?= escape($_SESSION['username']) ?>.</p>
+
         <form method="post" action="logout.php">
             <input type="hidden" name="csrf_token"
                    value="<?= escape($_SESSION['csrf_token']) ?>">
@@ -49,8 +83,40 @@ try {
     <?php endif; ?>
 
     <h2>Exercise catalog</h2>
+
+    <form method="get" action="index.php">
+
+        <label for="search">Search exercises</label>
+        <input type="search" id="search" name="search"
+               placeholder="Enter an exercise name"
+               value="<?= escape($search) ?>">
+
+        <label for="category">Exercise category</label>
+        <select id="category" name="category">
+            <option value="">All categories</option>
+
+            <?php foreach ($categories as $row): ?>
+                <option value="<?= (int) $row['category_id'] ?>"
+                    <?= $category === (string) $row['category_id']
+                        ? 'selected' : '' ?>>
+                    <?= escape($row['name']) ?>
+                </option>
+            <?php endforeach; ?>
+
+        </select>
+
+        <button type="submit">Search</button>
+        <a href="index.php">Clear filters</a>
+
+    </form>
+
+    <p>
+        <?= count($exercises) ?>
+        exercise<?= count($exercises) === 1 ? '' : 's' ?> found.
+    </p>
+
     <?php if (!$exercises): ?>
-        <p>No exercises have been added yet.</p>
+        <p>No matching exercises found.</p>
     <?php else: ?>
         <ul>
             <?php foreach ($exercises as $exercise): ?>
@@ -61,51 +127,6 @@ try {
             <?php endforeach; ?>
         </ul>
     <?php endif; ?>
-</body>
-</html><?php
-try {
-    $password = file_get_contents('/etc/fitness-tracker-db-password');
-    if ($password === false) {
-        throw new RuntimeException('Database password file is unreadable.');
-    }
 
-    $pdo = new PDO(
-        'mysql:host=localhost;dbname=fitness_tracker;charset=utf8mb4',
-        'fitness_app',
-        rtrim($password, "\r\n"),
-        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-    );
-
-    $exercises = $pdo->query(
-        'SELECT e.name AS exercise, c.name AS category
-         FROM exercises AS e
-         JOIN exercise_categories AS c ON c.category_id = e.category_id
-         ORDER BY e.name'
-    )->fetchAll(PDO::FETCH_ASSOC);
-} catch (RuntimeException $error) {
-    error_log($error->getMessage());
-    http_response_code(500);
-    exit('Could not load the exercise catalog.');
-}
-?>
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <title>Fitness Tracker</title>
-</head>
-<body>
-    <h1>Fitness Tracker</h1>
-    <h2>Exercise Catalog</h2>
-    <?php if (!$exercises): ?>
-        <p>No exercises have been added yet.</p>
-    <?php else: ?>
-        <ul>
-            <?php foreach ($exercises as $row): ?>
-                <li><?= htmlspecialchars($row['exercise']) ?>
-                    (<?= htmlspecialchars($row['category']) ?>)</li>
-            <?php endforeach; ?>
-        </ul>
-    <?php endif; ?>
 </body>
 </html>
