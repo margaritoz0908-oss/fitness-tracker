@@ -213,3 +213,30 @@ A signed-in user can create, read, update, and delete a workout on the My workou
 * **Categories:** New categories can only be added in phpMyAdmin right now.
 * **Accounts:** There is no password reset, no account settings page, and no limit on login attempts.
 * **Dates:** The default workout date comes from the server's time zone, which may not match the user's.
+  
+## Project Progress Update
+
+**December 7, 2026**
+
+### New Features and Improvements
+
+- Fixed the duplicate exercise catalog on the homepage.
+- Added a dashboard showing total workouts, total sets, and the latest workout date.
+- Added dashboard styling for light and dark mode.
+- Added exercise search and category filtering.
+- Added a five-minute waiting period after five failed login attempts per session.
+- Updated the login system to send users directly to their workout page.
+- Added a personal records page showing the highest recorded weight for each exercise.
+- Updated navigation links to include the personal records page.
+
+### Database
+
+All new features use the existing database structure. No additional changes to the SQL schema were needed.
+
+### Remaining Tasks
+
+- Update the server with the latest GitHub changes.
+- Test the new features.
+- Take updated screenshots of the application.
+- Prepare the final presentation and demonstration.
+
